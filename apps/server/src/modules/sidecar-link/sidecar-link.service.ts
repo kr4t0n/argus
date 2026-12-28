@@ -96,6 +96,12 @@ export class SidecarLinkService
     });
 
     this.upgradeListener = (req, socket, head) => {
+      // Node leaves an upgraded socket's errors to the 'upgrade' listeners,
+      // so this covers every path, not only ours.
+      socket.on('error', (err) => {
+        this.logger.debug(`upgrade socket error: ${err.message}`);
+      });
+
       let url: URL;
       try {
         url = new URL(req.url ?? '/', 'http://local');
@@ -149,6 +155,10 @@ export class SidecarLinkService
   }
 
   private onConnection(ws: WebSocket, sidecarId: string) {
+    ws.on('error', (err) => {
+      this.logger.warn(`sidecar ${sidecarId} ws error: ${err.message}`);
+    });
+
     ws.once('message', (raw: RawData) => {
       let hello: SidecarHello;
       try {
@@ -221,9 +231,6 @@ export class SidecarLinkService
         }
       };
       ws.on('close', (code, buf) => cleanup(`close ${code} ${buf?.toString() ?? ''}`));
-      ws.on('error', (err) => {
-        this.logger.warn(`sidecar ${sidecarId} ws error: ${err.message}`);
-      });
     });
 
     // 5s to send a hello, else we drop.
