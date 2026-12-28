@@ -1144,11 +1144,12 @@ configured to require approvals some other way (a global config file,
 a wrapper script on `PATH`) will sit waiting for a TTY that doesn't
 exist. Check the CLI runs non-interactively on that host by hand.
 
-**Terminal pane shows "disconnected" immediately.**
+**Terminal pane shows "sidecar link not connected for this machine".**
 `SIDECAR_LINK_TOKEN` mismatch between server and sidecar, or the sidecar
 can't reach the server URL recorded by `argus-sidecar init`. Check the
-server's logs for `sidecar-link rejected: bad token` and the sidecar's
-logs for HTTP dial errors. Re-run `argus-sidecar init --force --token "..." --server "..."` to repair.
+sidecar's logs for `sidecarlink: dial` errors: on a wrong token they end
+in `401 Unauthorized (websocket: bad handshake)`, and the server logs
+nothing. Re-run `argus-sidecar init --force --token "..." --server "..."` to repair.
 
 **The dashboard loads from a phone but sign-in fails with "load failed".**
 You're hitting the API at the phone's own `localhost`. The bundled
