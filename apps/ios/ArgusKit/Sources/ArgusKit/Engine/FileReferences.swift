@@ -95,7 +95,8 @@ public enum FileReferences {
     /// business; a path that resolves inside the workspace is fetched
     /// over fs/read; everything else renders as inert text, because the
     /// sidecar's jail wouldn't serve it anyway (`/tmp/shot.png` is the
-    /// canonical case — see the AGENTS.md gotcha before widening this).
+    /// canonical case — see "Local images in answer markdown" in
+    /// docs/internals/rendering.md before widening this).
     ///
     /// The scheme test is the same `^[a-z][a-z0-9+.-]*:` the web uses,
     /// so `xxx.png:1`-shaped strings classify identically on both

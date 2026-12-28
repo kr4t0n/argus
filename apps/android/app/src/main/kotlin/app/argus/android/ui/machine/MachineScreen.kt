@@ -361,8 +361,8 @@ private fun HostSection(
 /**
  * The adapters discovery found on the sidecar host's PATH — what the
  * new-session picker can offer. A service-managed sidecar with a bare
- * unit `PATH` reports none (see the AGENTS.md gotcha), so the empty
- * state is a real signal, not a loading placeholder.
+ * unit `PATH` reports none (see docs/internals/sidecar.md), so the
+ * empty state is a real signal, not a loading placeholder.
  */
 @Composable
 private fun AdaptersSection(machine: MachineDTO) {

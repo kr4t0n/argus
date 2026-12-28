@@ -218,7 +218,8 @@ data class SessionSearchHitDTO(
     val sessionId: String,
     /**
      * The best-matching turn. The web deep-links to it (`?turn=`); the
-     * native clients open the session at its tail — see AGENTS.md.
+     * native clients open the session at its tail — see the ⌘K entry in
+     * docs/internals/ios.md.
      */
     val commandId: String,
     /** Total matching turns in this session, not just the one shown. */

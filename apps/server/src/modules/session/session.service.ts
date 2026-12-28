@@ -46,7 +46,7 @@ const FORK_CLONE_TIMEOUT_MS = 15_000;
 /**
  * Upper bound on the transaction that replays a fork's history, replacing
  * Prisma's 5 s interactive-transaction default. A safety margin: the copy
- * is one server-side statement (see the fork gotchas in AGENTS.md).
+ * is one server-side statement (see "Forks" in docs/internals/sessions.md).
  */
 const FORK_COPY_TIMEOUT_MS = 30_000;
 
@@ -393,7 +393,7 @@ export class SessionService implements OnModuleDestroy {
         },
       });
       // Replay every turn up to and including the anchor, with its chunks,
-      // in one statement (see the fork gotchas in AGENTS.md).
+      // in one statement (see "Forks" in docs/internals/sessions.md).
       // - The prefix is bounded by the anchor's own row, not a Date
       //   parameter, which would be shifted by the session TimeZone against
       //   this `timestamp without time zone` column.
@@ -790,9 +790,9 @@ export class SessionService implements OnModuleDestroy {
    * Unlike every other read path, the window it returns may not contain
    * the session's newest turn — hence `hasMoreNewer`. Clients MUST treat
    * that flag as "live appends are not safe here" (see the transcript
-   * window invariant in AGENTS.md), because the assumption that the
-   * loaded window reaches the present is baked into live chunk append,
-   * reconnect backfill, and stick-to-bottom scrolling.
+   * window invariant in docs/internals/sessions.md), because the
+   * assumption that the loaded window reaches the present is baked into
+   * live chunk append, reconnect backfill, and stick-to-bottom scrolling.
    */
   async getWindowAround(
     userId: string,

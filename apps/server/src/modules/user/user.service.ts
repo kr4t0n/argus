@@ -103,7 +103,7 @@ export class UserService {
    * Commands with `usage IS NULL` are silently excluded. That is not
    * only "predates the denormalization": it also covers turns whose
    * usage envelope parsed to all-zeros and was discarded by `hasUsage`
-   * — see the `Command.usage IS NULL` gotcha in AGENTS.md, which has
+   * — see `Command.usage IS NULL` in docs/internals/server.md, which has
    * the measured breakdown. Historical rows were populated by migration
    * `8_backfill_command_usage_skip_terminal_chunk` (rounds 6 and 7
    * updated nothing); there is no `backfill:usage` npm script.

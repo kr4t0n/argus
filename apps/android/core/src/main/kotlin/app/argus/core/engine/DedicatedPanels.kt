@@ -124,8 +124,8 @@ object DedicatedPanels {
      * Defensive on shape: TodoWrite input has been observed as
      * `{ todos: [{ content, status, activeForm? }] }` across both Claude
      * Code and Cursor CLI, but adapter-level stream-json drift is a known
-     * gotcha (see AGENTS.md). Fields are coerced individually, malformed
-     * rows dropped, and `status` clamped to the three known values.
+     * gotcha (see docs/internals/adapters.md). Fields are coerced
+     * individually, malformed rows dropped, and `status` clamped to the three known values.
      */
     fun extractTodos(chunks: List<ResultChunk>): List<TodoItem>? {
         for (chunk in chunks.asReversed()) {

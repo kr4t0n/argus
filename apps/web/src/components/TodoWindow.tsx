@@ -127,8 +127,8 @@ function TodoRow({ todo }: { todo: Todo }) {
  * Defensive on shape: TodoWrite input has been observed as
  *   { todos: [{ content, status, activeForm? }] }
  * across both Claude Code and Cursor CLI, but adapter-level stream-json
- * drift is a known gotcha (see AGENTS.md). We coerce per-field, drop
- * malformed rows, and clamp `status` to the three known values.
+ * drift is a known gotcha (see docs/internals/adapters.md). We coerce
+ * per-field, drop malformed rows, and clamp `status` to the three known values.
  */
 function extractLatestTodos(chunks: ResultChunkDTO[]): Todo[] | null {
   for (let i = chunks.length - 1; i >= 0; i--) {

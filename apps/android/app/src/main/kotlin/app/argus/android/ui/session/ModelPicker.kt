@@ -73,7 +73,7 @@ import kotlinx.coroutines.launch
 // dispatch: a custom free-text model id is always available (and is the
 // only path when the catalog can't be resolved), and whatever is selected
 // passes through to the CLI opaquely. Model catalogs describe, they never
-// gate (AGENTS.md).
+// gate (docs/internals/adapters.md).
 
 /** Short human summary, e.g. "opus · high · 1M" / "CLI default". */
 val ModelSelection.summary: String

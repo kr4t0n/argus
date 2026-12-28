@@ -395,9 +395,9 @@ model Command {
 // `tsv` is a GENERATED column so it can never disagree with `doc`.
 // Prisma cannot represent `tsvector`, hence `Unsupported` — the field is
 // unreadable/unwritable from the Prisma client by design, and every
-// query that touches it is raw SQL in SearchService. See the "tsvector
-// column is Prisma-invisible" gotcha in AGENTS.md before running
-// `prisma migrate dev`.
+// query that touches it is raw SQL in SearchService. See
+// "`CommandSearchDoc.tsv` is invisible to Prisma" in
+// docs/internals/server.md before running `prisma migrate dev`.
 //
 // `userId`/`sessionId` are denormalized off Session so a search is a
 // single indexed scan with no joins. They're derived — a full rebuild

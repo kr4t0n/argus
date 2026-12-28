@@ -178,7 +178,8 @@ private const val CONTENT_LIMIT = 20
  * the touch path to the same switch. Selecting a row navigates and
  * closes. A Ctrl+K hit opens the session at its TAIL: the web lands on
  * the matched turn through a floating transcript window, which this
- * client's transcript engine does not model yet (see AGENTS.md).
+ * client's transcript engine does not model yet (see the ⌘K entry
+ * in docs/internals/ios.md).
  *
  * [mode] is handed in by [PaletteHost] rather than read from the store,
  * for the same reason the host latches it: the store is null while the

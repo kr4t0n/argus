@@ -260,7 +260,8 @@ public struct CreateSessionResponse: Decodable, Sendable {
 public struct SessionSearchHitDTO: Codable, Equatable, Sendable, Identifiable {
     public var sessionId: String
     /// The best-matching turn. The web deep-links to it (`?turn=`); this
-    /// client opens the session at its tail — see AGENTS.md.
+    /// client opens the session at its tail — see the ⌘K entry in
+    /// docs/internals/ios.md.
     public var commandId: String
     /// Total matching turns in this session, not just the one shown.
     public var matchCount: Int

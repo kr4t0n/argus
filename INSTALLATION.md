@@ -1190,5 +1190,6 @@ entry (launchd). The daemon logs what it found at boot — grep the journal or
 
 ---
 
-For deeper architectural background see [AGENTS.md](AGENTS.md). For the
-feature overview and dev-mode setup see [README.md](README.md).
+For deeper architectural background see [AGENTS.md](AGENTS.md) and the
+pages it lists in [docs/internals](docs/internals/). For the feature overview
+and dev-mode setup see [README.md](README.md).

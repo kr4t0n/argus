@@ -427,7 +427,7 @@ Original sketch:
   `Machine.sidecarVersion`; the notify-split rollout is the template.
 - **MAXLEN byte budget** (30 MB Redis): consolidating result streams per
   machine×CLI concentrates entries; revisit caps (count ≠ bytes — see
-  AGENTS.md gotcha) and keep fat fs responses on the self-cleaning lifecycle
+  [internals/redis.md](internals/redis.md#stream-limits)) and keep fat fs responses on the self-cleaning lifecycle
   stream as today.
 - **Duplicate agents today** (`@@unique([machineId, name])` does NOT prevent
   two agents on one CLI×workdir): Phase 1 backfill must merge their sessions

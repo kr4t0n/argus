@@ -12,8 +12,8 @@ import MarkdownUI
 /// machine, so the only way to show it is the same fs/read RPC the file
 /// preview uses — for paths that resolve INSIDE the workingDir. Anything
 /// else renders as text: the sidecar's jail wouldn't serve it, and
-/// widening that jail is a security decision, not a bug (AGENTS.md,
-/// "Local images in answer markdown").
+/// widening that jail is a security decision, not a bug
+/// (docs/internals/rendering.md, "Local images in answer markdown").
 ///
 /// Two providers because MarkdownUI has two image paths: a paragraph
 /// that is ONLY an image goes through `ImageProvider` (a full view —
