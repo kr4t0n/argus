@@ -270,7 +270,8 @@ whether a migration applies.
 ## Dependency bumps
 
 How to bump one package without moving others, and which ones are held back,
-is in AGENTS.md under "Nest 10 pins its dependencies exactly".
+is in [internals/delivery.md](internals/delivery.md#dependencies), under
+"Nest 10 pins its dependencies exactly".
 
 `pnpm audit`, and `npm audit` in `site/`, read only the lockfiles. They list
 packages that never ship, and they miss what an image gets from elsewhere:
@@ -441,15 +442,16 @@ read-only key: 403 read-only API key
 
 ## Files that change together
 
-These are the copies that AGENTS.md, the two native READMEs and code comments
-declare. Native screens aren't listed: they follow the web's components, and
-most name theirs in a comment at the top. "Nothing" means a missed copy goes
-green.
+These are the copies that the pages in `internals/`, the two native READMEs
+and code comments declare. Native screens aren't listed: they follow the
+web's components, and most name theirs in a comment at the top. "Nothing"
+means a missed copy goes green.
 
 | When you change | Also change | A miss is caught by |
 | --- | --- | --- |
 | `packages/shared-types/src/protocol.ts` | `packages/sidecar/internal/protocol/protocol.go`, limits such as `streamMaxLen` and `FS_READ_MAX_BYTES` included | nothing |
 | a DTO or event in `packages/shared-types/src/{api,protocol,ws}.ts` | ArgusKit's `Models/` and `Realtime/StreamClient.swift`; Android `:core`'s `model/` and `realtime/StreamClient.kt`; the fixtures, with `scripts/capture-client-fixtures.sh` | both clients' fixture tests, for a field they require that goes missing or changes type in a captured REST answer, once the fixtures are captured again; nothing for a new field, which both ignore on purpose, or for an event |
+| the chunk kinds (`ResultKind`) | `StreamViewer.tsx`, and every adapter mapper that should emit a new kind | nothing |
 | `packages/shared-types/src/contextWindow.ts` | `ContextWindow.swift`, `ContextWindow.kt`, and the hash in both lockstep tests | `ContextWindowLockstepTests` (iOS), `ContextWindowLockstepTest` (Android) |
 | `packages/shared-types/src/usage.ts` | `UsageMath.swift`, `UsageMath.kt`; a data migration if `parseUsage` returns something else, since `Command.usage` is stored | nothing |
 | `SEARCH_HL_START` / `SEARCH_HL_STOP` in `packages/shared-types/src/api.ts` | `HL_START` / `HL_STOP` in the server's `search.service.ts`, `SearchSnippet.swift`, `SearchSnippet.kt` | nothing |
@@ -474,7 +476,7 @@ green.
 | mermaid in `pnpm-lock.yaml` | `apps/ios/Argus/Resources/mermaid.min.js`, which Android loads too, with `scripts/sync-ios-mermaid.sh` | `MermaidLockstepTests` (iOS), `MermaidLockstepTest` (Android) |
 | `@xterm/xterm` in `pnpm-lock.yaml` | `apps/android/app/src/main/assets/xterm/`, with `scripts/sync-android-xterm.sh` | `XtermLockstepTest` (Android) |
 | `katex` in `apps/web` | stay on the minor that `rehype-katex` resolves | nothing |
-| `schema.prisma` | a migration, the `toDto` mapper, and the `INSERT` in `SessionService.fork` for a `Command` or `ResultChunk` column a fork should carry | typecheck, for a renamed or removed column the server's code names; nothing for a new column or a missing migration |
+| `schema.prisma` | a migration, the generated client (`prisma generate`), the `toDto` mapper, and the `INSERT` in `SessionService.fork` for a `Command` or `ResultChunk` column a fork should carry | typecheck, for a renamed or removed column the server's code names; nothing for a new column or a missing migration |
 | the `argus-sidecar-v` tag prefix | `updater.go`, the server's `sidecar-update.service.ts`, `scripts/install.sh`, `argus-sidecar-release.yml` | nothing |
 | the pnpm version | `packageManager` in the root and `apps/server` manifests, both Dockerfiles | nothing |
 | the Node major | `.nvmrc`, `engines` in the root manifest, both Dockerfiles, `ci.yml`, `pages-publish.yml` | nothing |

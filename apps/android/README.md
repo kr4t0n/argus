@@ -283,8 +283,8 @@ is latched so the content does not flip while the sheet animates out.
 Ctrl+P ranks client-side with the ported `SessionMatch`; Ctrl+K calls
 the server's full-text search with a 200 ms debounce and cancels the
 previous request, and opens the hit at the session's TAIL (the same
-tail-only cut iOS made — see the AGENTS.md entry on the transcript
-window invariant). Snippets render the `[[hl]]` sentinel runs as styled
+tail-only cut iOS made — see the ⌘K entry in
+[docs/internals/ios.md](../../docs/internals/ios.md#keyboard)). Snippets render the `[[hl]]` sentinel runs as styled
 text; they never reach an HTML sink.
 
 **Inspector, previews, picker, badge.** All project-addressed through

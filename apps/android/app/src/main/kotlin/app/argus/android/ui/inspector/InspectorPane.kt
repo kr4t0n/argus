@@ -414,8 +414,8 @@ private class FileTreeModel(
     /**
      * The "show gitignored" toggle costs a refetch: ignored entries are
      * dropped SERVER-side, so the client holds nothing it could reveal
-     * (see the `ShowAll` gotcha in AGENTS.md — it is a display switch on
-     * the sidecar, never a traversal switch).
+     * (see `ShowAll` in docs/internals/sidecar.md — it is a display switch
+     * on the sidecar, never a traversal switch).
      */
     fun toggleShowAll() {
         showAll = !showAll
@@ -759,7 +759,8 @@ private fun FolderGlyph(open: Boolean, tint: Color, modifier: Modifier = Modifie
  * Long-press a row for the author, absolute date, and copy-SHA (the web
  * keeps those in the row tooltip). Refetches on a `git:changed` nudge
  * for this project — the per-workdir gitWatcher is the only producer of
- * that event, by design (see the `vcs_state_changed` gotcha).
+ * that event, by design (see `vcs_state_changed` in
+ * docs/internals/adapters.md).
  */
 @Composable
 private fun CommitsPanel(app: AppModel, project: ProjectRef) {

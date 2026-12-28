@@ -64,7 +64,8 @@ jobs:
       # published checksums (validate-wrappers defaults to true), so a
       # tampered wrapper fails here before anything runs. The dependency
       # cache is written only from main/dev to stay inside the repo's
-      # ~10 GB Actions cache budget (see the GHA cache gotcha in AGENTS.md).
+      # ~10 GB Actions cache budget (see "GHA cache budget cap"
+      # in docs/internals/delivery.md).
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}

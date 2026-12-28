@@ -88,7 +88,8 @@ import java.nio.ByteBuffer
 // and TurnBand's `attachmentRow`) and of the web's Composer.tsx
 // `AttachmentChip` + StreamViewer.tsx `AttachmentBubble`.
 //
-// The model, from AGENTS.md ("Attachments are two separate problems"):
+// The model, from docs/internals/server.md ("Attachments are two separate
+// problems"):
 // a file is uploaded to the server the moment it is picked (`POST
 // /attachments`, bytes into S3/MinIO, an unlinked Attachment row), and
 // only its ID rides the turn — `CreateCommandRequest.attachmentIds`. So

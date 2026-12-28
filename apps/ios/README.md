@@ -292,7 +292,9 @@ Reconnect/lifecycle rules (mirror the web, plus mobile realities):
   concurrency-adjacent changes.
 - **Session compaction (this):** a "Compact session" button in the
   context-ring popover (claude-code sessions only — codex/cursor print
-  modes fake it, see AGENTS.md) sends `/compact` through the normal
+  modes fake it, see
+  [docs/internals/adapters.md](../../docs/internals/adapters.md#claude-codes-stream))
+  sends `/compact` through the normal
   queue path; the transcript renders the compaction divider + the
   injected summary collapsed beneath it, and the ring snaps to the
   post-compaction context (`compact_boundary` postTokens) instead of
@@ -364,7 +366,7 @@ Reconnect/lifecycle rules (mirror the web, plus mobile realities):
   search (`ArgusClient.searchSessions` + `SearchSnippet` sentinel runs;
   opens the session at its tail — the matched-turn deep link needs the
   floating-window model the transcript engine doesn't have yet, see
-  AGENTS.md), ⌘B sidebar toggle (iPad), ⌘D archive toggle that stays on
+  [docs/internals/ios.md](../../docs/internals/ios.md#keyboard)), ⌘B sidebar toggle (iPad), ⌘D archive toggle that stays on
   the session, ⌘/ shortcuts sheet rendered from the `Hotkeys` registry
   (also reachable from the keyboard glyph in the sidebar's account row),
   and Escape to leave the composer or close a preview. Global bindings

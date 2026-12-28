@@ -70,8 +70,8 @@ token-level streaming with reconnect-safe replay.
   something finishes off-screen.
 
 `⌘/` lists every keyboard shortcut — on the web, and on the iOS client with
-an iPad hardware keyboard. See [`AGENTS.md`](./AGENTS.md) for design notes
-and gotchas.
+an iPad hardware keyboard. Design notes and gotchas are in
+[`docs/internals/`](docs/internals/), one page per area.
 
 ## Repo layout
 
@@ -185,5 +185,6 @@ and composer have landed, CI-compiled only (see
 [`docs/plan-android-native-client.md`](docs/plan-android-native-client.md)).
 Single-tenant admin auth today, with RBAC and OpenTelemetry still deferred.
 
-Contributing? [`AGENTS.md`](./AGENTS.md) has the local-development setup plus
-design notes, gotchas and known follow-ups.
+Contributing? [`AGENTS.md`](./AGENTS.md) has the local-development setup and
+says which page of [`docs/internals/`](docs/internals/) holds the design notes,
+gotchas and known follow-ups for the area you change.

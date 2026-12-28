@@ -830,7 +830,7 @@ export interface SessionSearchResponse {
 // must NOT append live chunks or newly created commands for turns outside
 // the window — doing so makes the window discontiguous, which renders as
 // turn 34 sitting directly above turn 210. See the transcript window
-// invariant in AGENTS.md.
+// invariant in docs/internals/sessions.md.
 // ─────────────────────────────────────────────────────────────────────
 
 /** A loaded window of a session: the session row, its commands in

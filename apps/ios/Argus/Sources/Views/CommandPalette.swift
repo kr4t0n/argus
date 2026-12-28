@@ -71,7 +71,8 @@ struct PaletteSheet: View {
 /// the same words against the other index. Selecting a row navigates and
 /// closes. A ⌘K hit opens the session at its TAIL: the web lands on the
 /// matched turn through a floating transcript window, which this
-/// client's transcript engine does not model yet (see AGENTS.md).
+/// client's transcript engine does not model yet (see the ⌘K entry
+/// in docs/internals/ios.md).
 struct CommandPaletteSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.horizontalSizeClass) private var sizeClass

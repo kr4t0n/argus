@@ -633,9 +633,9 @@ func RunnerResultStream(machineID, cliType string) string {
 
 // StreamMaxLen returns the per-stream MAXLEN cap (entries) used with
 // `XADD ... MAXLEN ~ N`. Mirror of `streamMaxLen` in
-// packages/shared-types/src/protocol.ts — keep both in sync. See the
-// "Stream MAXLEN is silent message loss" gotcha in AGENTS.md before
-// changing these values.
+// packages/shared-types/src/protocol.ts — keep both in sync. See
+// "Stream MAXLEN is silent message loss" in docs/internals/redis.md
+// before changing these values.
 func StreamMaxLen(streamKey string) int64 {
 	switch {
 	case streamKey == LifecycleStream():

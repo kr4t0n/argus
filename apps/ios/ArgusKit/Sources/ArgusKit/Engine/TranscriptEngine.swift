@@ -188,7 +188,8 @@ public struct TranscriptState: Equatable, Sendable {
     /// transcript accepts everything: there is no window to protect.
     /// `hasMoreHistory` is untouched because the window's lower edge did
     /// not move. (The web's floating-window branch has no counterpart —
-    /// this state has no `hasMoreNewer`; see the ⌘K note in AGENTS.md.)
+    /// this state has no `hasMoreNewer`; see the ⌘K entry in
+    /// docs/internals/ios.md.)
     public mutating func mergeBackfill(commands newCommands: [CommandDTO], chunks newChunks: [ResultChunk]) {
         let held = Set(commands.map(\.id))
         let newest = commands.last?.createdAt

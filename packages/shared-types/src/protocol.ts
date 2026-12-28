@@ -916,8 +916,8 @@ export const streamKeys = {
 /** Per-stream MAXLEN cap (entries) used with `XADD ... MAXLEN ~ N`.
  *  Sized for a memory-constrained Redis (~30 MB) and a small fleet
  *  (~10 agents). Trimmed entries that haven't been XACK'd are
- *  silently dropped — see the "Stream MAXLEN is silent message loss"
- *  gotcha in AGENTS.md. Mirror this in
+ *  silently dropped — see "Stream MAXLEN is silent message loss" in
+ *  docs/internals/redis.md. Mirror this in
  *  `packages/sidecar/internal/protocol/protocol.go::StreamMaxLen`. */
 export const streamMaxLen = (streamKey: string): number => {
   if (streamKey === streamKeys.lifecycle) return 500;
