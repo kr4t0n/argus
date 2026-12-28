@@ -462,7 +462,7 @@ means a missed copy goes green.
 | `apps/web/src/lib/hotkeys.ts` | `Hotkeys.swift`, `Hotkeys.kt` | nothing |
 | `apps/web/src/lib/sessionMatch.ts` | `SessionMatch.swift`, `SessionMatch.kt` | nothing |
 | `groupProjects`, `sortProjectGroups` or `resolveProjectRef` in `apps/web/src/lib/projects.ts` | `projectGroups` and `projectRef` in iOS's `Stores.swift`, `ProjectGroups.kt` | nothing |
-| how the web builds a transcript: the merge rules in `stores/sessionStore.ts`, `buildTimeline` in `ActivityPill.tsx`, `useSessionModel` in `lib/usage.ts` | `TranscriptEngine.swift`, `TranscriptEngine.kt` | nothing |
+| how the web builds a transcript: the merge rules in `stores/sessionStore.ts`, how `StreamViewer.tsx` groups chunks by command, `buildTimeline` in `ActivityPill.tsx`, `useSessionModel` in `lib/usage.ts` | `TranscriptEngine.swift`, `TranscriptEngine.kt` | nothing |
 | the guards in `apps/web/src/lib/queueDrainer.ts` | the drain guards in both clients' `AppModel` | nothing |
 | how `apps/web/src/lib/ws.ts` counts and rejoins project rooms | `StreamClient.swift`, `ProjectRoomRegistry.kt` | nothing |
 | `describe` in `apps/web/src/components/ToolPill.tsx` | `ToolDisplay.swift`, `ToolDisplay.kt` | nothing |
@@ -473,6 +473,8 @@ means a missed copy goes green.
 | `projectKey` in the server's `pixels.service.ts` | `projectUsageKey` in `user.service.ts` | nothing |
 | the live-turn keys in the server's `push.service.ts` | `ContentState` in `TurnActivityAttributes.swift`, `ArgusMessagingService.kt` | nothing |
 | `applyThemeImmediate` in `apps/web/src/lib/theme.ts` | the inline script in `apps/web/index.html` | nothing |
+| `font-sans` in `apps/web/tailwind.config.ts` | `FONT_FAMILY` in `apps/web/src/lib/mermaid.ts` | nothing |
+| `POPOVER_WIDTH` in `apps/web/src/components/CreateProjectPopover.tsx` | its copy in `CreateSessionPopover.tsx` | nothing |
 | mermaid in `pnpm-lock.yaml` | `apps/ios/Argus/Resources/mermaid.min.js`, which Android loads too, with `scripts/sync-ios-mermaid.sh` | `MermaidLockstepTests` (iOS), `MermaidLockstepTest` (Android) |
 | `@xterm/xterm` in `pnpm-lock.yaml` | `apps/android/app/src/main/assets/xterm/`, with `scripts/sync-android-xterm.sh` | `XtermLockstepTest` (Android) |
 | `katex` in `apps/web` | stay on the minor that `rehype-katex` resolves | nothing |

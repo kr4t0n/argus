@@ -155,7 +155,7 @@ same table ArgusKit keeps, so a change lands on all three clients):
 | `engine/ContextWindow.kt` | `packages/shared-types/src/contextWindow.ts` — **hash-pinned** by `ContextWindowLockstepTest`; `android.yml` triggers on the TS path |
 | `app/src/main/assets/xterm/` | the `@xterm/xterm` release `apps/web` resolves — **version-pinned** by `XtermLockstepTest` via the `VERSION` stamp `scripts/sync-android-xterm.sh` writes (the minified bundle carries no version literal) |
 | `engine/MathDelimiters.kt`, `MathSegments.kt`, `InlineMath.kt` | `apps/web/src/lib/markdown.ts` delimiter rules (semantic port; deviations documented in-file) |
-| `engine/FileReferences.kt` | `apps/web/src/components/FileChips.tsx` helpers + the `img` source split in `MarkdownImage.tsx` |
+| `engine/FileReferences.kt` | `apps/web/src/components/FileChips.tsx` helpers + the `img` source split in `StreamViewer.tsx` |
 | `engine/SessionMatch.kt` | `apps/web/src/lib/sessionMatch.ts` (Ctrl+P ranking — weights, bonuses, tie-breaks) |
 | `engine/SearchSnippet.kt` | `renderSnippet` in `CommandPalette.tsx` + `SEARCH_HL_START`/`SEARCH_HL_STOP` in `api.ts` |
 | `realtime/StreamClient.kt` events | `packages/shared-types/src/ws.ts` |

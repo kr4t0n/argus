@@ -345,13 +345,15 @@ transcript window, forks and the context ring. `session/` and
   against the upstream announcement, not release-note rumors. Unknown
   models return `null` so the ring just hides instead of rendering a
   misleading percentage; the bare ↑/↓ arrows stay visible.
-- **`contextWindow.ts` has a hand-written Swift mirror, and the lockstep
-  is hash-enforced**: the iOS context ring's table
+- **`contextWindow.ts` has hand-written Swift and Kotlin mirrors, and
+  the lockstep is hash-enforced**: the iOS context ring's table
   (`ArgusKit/Engine/ContextWindow.swift`) mirrors
-  `packages/shared-types/src/contextWindow.ts`.
-  `ContextWindowLockstepTests` pins the TS file's SHA-256 and
-  `ios.yml` triggers on that path, so editing the TS table without
-  porting the change (and re-pinning) fails iOS CI in the same push.
+  `packages/shared-types/src/contextWindow.ts`, and so does Android's
+  (`:core`'s `engine/ContextWindow.kt`).
+  `ContextWindowLockstepTests` (iOS) and `ContextWindowLockstepTest`
+  (Android) pin the TS file's SHA-256, and `ios.yml` and `android.yml`
+  trigger on that path, so editing the TS table without porting the
+  change (and re-pinning) fails both native CIs in the same push.
   This exists because the Fable 1M entry (53c9549) landed TS-side only
   and the iOS ring read 5x too full until a user noticed. Comment-only
   TS edits also trip the pin on purpose — the comments encode
