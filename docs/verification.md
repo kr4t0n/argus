@@ -34,9 +34,16 @@ pnpm install --frozen-lockfile --lockfile-only
 ```
 
 This exits 1 on a stale lockfile and names the packages that don't match.
+
 `site/` is outside the pnpm workspace and has an npm lockfile of its own.
-`npm ci` there fails only when a locked version is outside the range in
-`package.json`.
+`npm ci` there fails when the lockfile lacks a package or holds a version
+outside the range in `package.json`. It passes on a removed package, and on a
+new range the locked version still fits. With your change committed, this
+shows all four, by updating the lockfile:
+
+```bash
+(cd site && npm install --package-lock-only && git diff --exit-code package-lock.json)
+```
 
 ## The site
 
@@ -44,30 +51,34 @@ No workflow builds `site/` on a pull request. `pages-publish.yml` builds and
 publishes it once a change reaches `main`.
 
 ```bash
-(cd site && npm ci && ASTRO_BASE=/argus/ npm run build)
+(cd site && npm ci && npm run check && ASTRO_BASE=/argus/ npm run build)
 ```
 
-The pages land in `site/dist/`. `ASTRO_BASE` is the path GitHub Pages serves
-them under.
+`npm run check` is there because the build passes on a type error, and
+`pages-publish.yml` runs only the build. The pages land in `site/dist/`.
+`ASTRO_BASE` is the path GitHub Pages serves them under.
 
 ## The Helm chart
 
 No workflow renders `helm/` on a pull request. `helm-publish.yml` packages it
 once a change reaches `main`, and names the Helm version to use. The chart's
 defaults don't render (`auth.jwtSecret is required`), so give it
-placeholders. This set turns on every optional block:
+placeholders:
 
 ```bash
 t=$(mktemp -d)
 cat > "$t/all.yaml" <<'YAML'
-auth: { jwtSecret: placeholder, adminPassword: placeholder }
+auth: { jwtSecret: placeholder, adminPassword: placeholder, sidecarLinkToken: placeholder }
 externalDatabase: { url: postgresql://db/argus }
 externalRedis: { url: redis://redis:6379 }
 objectStore: { endpoint: http://minio:9000, accessKey: placeholder, secretKey: placeholder }
-apns: { teamId: placeholder, keyId: placeholder, keyBase64: placeholder }
+apns: { teamId: placeholder, keyId: placeholder, keyBase64: placeholder, topic: placeholder, environment: sandbox }
 fcm: { serviceAccountBase64: placeholder, projectId: placeholder, appId: placeholder, apiKey: placeholder, senderId: placeholder }
 imagePullSecrets: [{ name: placeholder }]
-ingress: { enabled: true, server: { host: api.example.com } }
+ingress:
+  enabled: true
+  web: { tls: { enabled: true, secretName: placeholder } }
+  server: { host: api.example.com, tls: { enabled: true, secretName: placeholder } }
 YAML
 git archive origin/dev helm | tar -x -C "$t"
 for values in "$t/all.yaml" helm/argus/examples/values.tailscale.yaml; do
@@ -76,8 +87,14 @@ for values in "$t/all.yaml" helm/argus/examples/values.tailscale.yaml; do
 done
 ```
 
-The diff is what your change does to the manifests. `helm lint --strict` alone
-isn't enough: it exits 0 on the defaults, which can't render.
+The diff is what your change does to the manifests for these two sets of
+values. They leave out `existingSecret` for the object store, APNs and FCM,
+`extraEnv` and `extraEnvFrom`, the name overrides, labels and annotations, the
+scheduling settings (`nodeSelector`, `affinity`, `tolerations`,
+`topologySpreadConstraints`), `web.podSecurityContext`, and turning `server`
+or `web` off. If your change touches one of those, add it to the values.
+`helm lint --strict` alone isn't enough: it exits 0 on the defaults, which
+can't render.
 
 ## Container images
 
@@ -173,29 +190,31 @@ await page.routeWebSocket(/:4000\/socket\.io\//, (ws) => {
   ws.send('0{"sid":"mock","upgrades":[],"pingInterval":25000,"pingTimeout":20000}');
 });
 
-const show = async (name) => {
+const show = async (name, path) => {
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: `${shots}/${name}.png` });
   const text = (await page.locator('#root').innerText()).replace(/\s+/g, ' ');
+  const { pathname } = new URL(page.url());
+  if (pathname !== path) problems.push(`${name}: asked for ${path}, landed on ${pathname}`);
   if (!text) problems.push(`${name}: blank page`);
-  console.log(`${name}  ${new URL(page.url()).pathname}  ${text.length} characters`);
+  console.log(`${name}  ${pathname}  ${text.length} characters`);
 };
 
 await page.goto(`${base}/`);
 await page.waitForURL('**/login');
-await show('login');
+await show('login', '/login');
 await page.fill('[name=email]', login.user.email);
 await page.fill('[name=password]', 'placeholder');
 await page.click('[type=submit]');
 await page.waitForURL(`${base}/`);
-await show('home');
+await show('home', '/');
 for (const [name, path] of [
   ['session', `/sessions/${id}`],
   ['machine', `/machines/${machine.id}`],
   ['user', '/user'],
 ]) {
   await page.goto(base + path);
-  await show(name);
+  await show(name, path);
 }
 await browser.close();
 console.log(problems.length ? problems.join('\n') : 'no problems');
@@ -215,9 +234,10 @@ Then, in a second terminal with the same `$t`:
 node "$t/web-pass.mjs" http://127.0.0.1:4173 "$t"
 ```
 
-It writes one screenshot per route and exits 1 on a blank page, a page or
-console error, or a request it has no answer for. Add the answers your change
-needs. Live updates, sending a turn and the terminal stay untested.
+It writes one screenshot per route and exits 1 on a blank page, a redirect, a
+page or console error, or a request it has no answer for. It can't tell a wrong
+screen from a right one, so look at the screenshots. Add the answers your
+change needs. Live updates, sending a turn and the terminal stay untested.
 
 A Vite, plugin or Tailwind change can break the dev server and leave the build
 fine, so run the script against that too. `vite.config.ts` opens the dev
@@ -252,9 +272,14 @@ whether a migration applies.
 How to bump one package without moving others, and which ones are held back,
 is in AGENTS.md under "Nest 10 pins its dependencies exactly".
 
-`pnpm audit`, and `npm audit` in `site/`, read the lockfiles, so they also
-list packages that never ship. The server image carries what this puts in the
-folder, by the same step `deploy/server.Dockerfile` runs:
+`pnpm audit`, and `npm audit` in `site/`, read only the lockfiles. They list
+packages that never ship, and they miss what an image gets from elsewhere:
+Alpine's packages, and in the server image npm and a global pnpm, which bundle
+packages of their own (`tar` and `glob` among them). Those move with the base
+image and the pnpm version in `deploy/server.Dockerfile`.
+
+From the lockfile, the server image gets what this puts in the folder. The
+Dockerfile runs the same step and copies the result to `/app`:
 
 ```bash
 t=$(mktemp -d)
@@ -262,17 +287,23 @@ pnpm --filter @argus/server deploy --prod --legacy "$t/server"
 ls "$t/server/node_modules/.pnpm"
 ```
 
-The web image carries only the packages Vite bundled:
+From the lockfile, the web image gets only the packages Vite bundled, as
+JavaScript or through a CSS `@import`:
 
 ```bash
 (cd apps/web && node --input-type=module -e '
 import { build } from "vite";
-const list = (_, bundle) => {
-  const shipped = Object.values(bundle).flatMap((chunk) => Object.entries(chunk.modules ?? {}));
-  const names = shipped.filter(([, m]) => m.renderedLength > 0).map(([id]) => id.match(/\.pnpm\/([^/]+)/)?.[1]);
-  console.log([...new Set(names)].filter(Boolean).sort().join("\n"));
+const list = {
+  name: "list",
+  generateBundle(_, bundle) {
+    const modules = Object.values(bundle).flatMap((chunk) => Object.entries(chunk.modules ?? {}));
+    const js = modules.filter(([, m]) => m.renderedLength > 0).map(([id]) => id);
+    const css = this.getWatchFiles().filter((file) => file.endsWith(".css"));
+    const names = [...js, ...css].map((id) => id.match(/\.pnpm\/([^/]+)/)?.[1]);
+    console.log([...new Set(names)].filter(Boolean).sort().join("\n"));
+  },
 };
-await build({ logLevel: "error", build: { write: false }, plugins: [{ name: "list", generateBundle: list }] });
+await build({ logLevel: "error", build: { write: false }, plugins: [list] });
 ')
 ```
 
@@ -410,28 +441,41 @@ read-only key: 403 read-only API key
 
 ## Files that change together
 
-"Nothing" means a missed copy goes green.
+These are the copies that AGENTS.md, the two native READMEs and code comments
+declare. Native screens aren't listed: they follow the web's components, and
+most name theirs in a comment at the top. "Nothing" means a missed copy goes
+green.
 
 | When you change | Also change | A miss is caught by |
 | --- | --- | --- |
 | `packages/shared-types/src/protocol.ts` | `packages/sidecar/internal/protocol/protocol.go`, limits such as `streamMaxLen` and `FS_READ_MAX_BYTES` included | nothing |
-| a DTO or event in `packages/shared-types/src/{api,protocol,ws}.ts` | ArgusKit's `Models/` and `Realtime/StreamClient.swift`; Android `:core`'s `model/` and `realtime/StreamClient.kt`; the fixtures, with `scripts/capture-client-fixtures.sh` | both clients' fixture tests, once the fixtures are captured again |
+| a DTO or event in `packages/shared-types/src/{api,protocol,ws}.ts` | ArgusKit's `Models/` and `Realtime/StreamClient.swift`; Android `:core`'s `model/` and `realtime/StreamClient.kt`; the fixtures, with `scripts/capture-client-fixtures.sh` | both clients' fixture tests, for a field they require that goes missing or changes type in a captured REST answer, once the fixtures are captured again; nothing for a new field, which both ignore on purpose, or for an event |
 | `packages/shared-types/src/contextWindow.ts` | `ContextWindow.swift`, `ContextWindow.kt`, and the hash in both lockstep tests | `ContextWindowLockstepTests` (iOS), `ContextWindowLockstepTest` (Android) |
 | `packages/shared-types/src/usage.ts` | `UsageMath.swift`, `UsageMath.kt`; a data migration if `parseUsage` returns something else, since `Command.usage` is stored | nothing |
 | `SEARCH_HL_START` / `SEARCH_HL_STOP` in `packages/shared-types/src/api.ts` | `HL_START` / `HL_STOP` in the server's `search.service.ts`, `SearchSnippet.swift`, `SearchSnippet.kt` | nothing |
+| `renderSnippet` in `apps/web/src/components/CommandPalette.tsx` | `SearchSnippet.swift`, `SearchSnippet.kt` | nothing |
+| the shortest query the server's `search.service.ts` accepts | `MIN_CONTENT_QUERY` in `CommandPalette.tsx` and `PaletteHost.kt`, `minContentQuery` in iOS's `CommandPalette.swift` | nothing |
+| `PROJECT_NOTES_MAX_BYTES` in `packages/shared-types/src/api.ts` | its copy in Android's `InspectorPane.kt` | nothing |
 | `apps/web/src/lib/deltaSplit.ts` | `DeltaSplit.swift`, `DeltaSplit.kt`, `answerPreview` in the server's `push.service.ts` | nothing |
 | `apps/web/src/lib/hotkeys.ts` | `Hotkeys.swift`, `Hotkeys.kt` | nothing |
 | `apps/web/src/lib/sessionMatch.ts` | `SessionMatch.swift`, `SessionMatch.kt` | nothing |
-| `sortProjectGroups` in `apps/web/src/lib/projects.ts` | `projectGroups` in iOS's `Stores.swift`, `ProjectGroups.kt` | nothing |
+| `groupProjects`, `sortProjectGroups` or `resolveProjectRef` in `apps/web/src/lib/projects.ts` | `projectGroups` and `projectRef` in iOS's `Stores.swift`, `ProjectGroups.kt` | nothing |
+| how the web builds a transcript: the merge rules in `stores/sessionStore.ts`, `buildTimeline` in `ActivityPill.tsx`, `useSessionModel` in `lib/usage.ts` | `TranscriptEngine.swift`, `TranscriptEngine.kt` | nothing |
+| the guards in `apps/web/src/lib/queueDrainer.ts` | the drain guards in both clients' `AppModel` | nothing |
+| how `apps/web/src/lib/ws.ts` counts and rejoins project rooms | `StreamClient.swift`, `ProjectRoomRegistry.kt` | nothing |
+| `describe` in `apps/web/src/components/ToolPill.tsx` | `ToolDisplay.swift`, `ToolDisplay.kt` | nothing |
 | the math delimiter rules in `apps/web/src/lib/markdown.ts` | `MathDelimiters`, `MathSegments` and `InlineMath` in both clients | nothing |
 | the path helpers in `apps/web/src/components/FileChips.tsx`, or the image `src` split in `StreamViewer.tsx` | `FileReferences.swift`, `FileReferences.kt` | nothing |
 | `isDedicatedPanelTool` in `apps/web/src/components/ActivityPill.tsx` | `TodoWindow.tsx`, `SubAgentWindow.tsx`, `DedicatedPanels.swift`, `DedicatedPanels.kt` | nothing |
+| `TERMINAL_COMMAND_STATUSES` in the server's `session.service.ts` | `TERMINAL_STATUSES` in `pixels.service.ts` | nothing |
+| `projectKey` in the server's `pixels.service.ts` | `projectUsageKey` in `user.service.ts` | nothing |
 | the live-turn keys in the server's `push.service.ts` | `ContentState` in `TurnActivityAttributes.swift`, `ArgusMessagingService.kt` | nothing |
 | `applyThemeImmediate` in `apps/web/src/lib/theme.ts` | the inline script in `apps/web/index.html` | nothing |
 | mermaid in `pnpm-lock.yaml` | `apps/ios/Argus/Resources/mermaid.min.js`, which Android loads too, with `scripts/sync-ios-mermaid.sh` | `MermaidLockstepTests` (iOS), `MermaidLockstepTest` (Android) |
 | `@xterm/xterm` in `pnpm-lock.yaml` | `apps/android/app/src/main/assets/xterm/`, with `scripts/sync-android-xterm.sh` | `XtermLockstepTest` (Android) |
 | `katex` in `apps/web` | stay on the minor that `rehype-katex` resolves | nothing |
-| `schema.prisma` | a migration, the `toDto` mapper, and the `INSERT` in `SessionService.fork` for a `Command` or `ResultChunk` column a fork should carry | nothing |
+| `schema.prisma` | a migration, the `toDto` mapper, and the `INSERT` in `SessionService.fork` for a `Command` or `ResultChunk` column a fork should carry | typecheck, for a renamed or removed column the server's code names; nothing for a new column or a missing migration |
+| the `argus-sidecar-v` tag prefix | `updater.go`, the server's `sidecar-update.service.ts`, `scripts/install.sh`, `argus-sidecar-release.yml` | nothing |
 | the pnpm version | `packageManager` in the root and `apps/server` manifests, both Dockerfiles | nothing |
 | the Node major | `.nvmrc`, `engines` in the root manifest, both Dockerfiles, `ci.yml`, `pages-publish.yml` | nothing |
 | the Go version | `ci.yml`, `argus-sidecar-release.yml`, and the macOS floor in `INSTALLATION.md` | nothing |
