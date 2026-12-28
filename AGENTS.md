@@ -53,6 +53,8 @@ sidecar's Go tests. So for anything on the web or server
 side, typecheck plus a manual pass in the UI *is* the verification, and
 saying so beats implying coverage that doesn't exist.
 
+**What CI doesn't check on a PR, and which files must change together:** [`docs/verification.md`](docs/verification.md).
+
 **Do not run `pnpm lint`.** The `lint` scripts in `apps/web` and
 `apps/server` invoke `eslint`, which is declared in no `package.json` and
 installed nowhere — the command dies with `spawn ENOENT`, which reads like
