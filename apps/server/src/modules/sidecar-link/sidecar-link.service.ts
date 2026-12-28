@@ -30,8 +30,8 @@ import {
  *     the shortest path.
  *
  * We attach to the same underlying http.Server as NestJS / socket.io
- * using the `noServer` upgrade pattern, filtering by pathname so
- * socket.io keeps owning `/socket.io/*`.
+ * using the `noServer` upgrade pattern, filtering by path so
+ * socket.io keeps owning `/socket.io/*`. Every other path gets a 404.
  */
 interface Conn {
   ws: WebSocket;
@@ -52,6 +52,10 @@ const IDLE_TIMEOUT_MS = 45_000;
  *  resize/input bursts but still cap well below ws defaults to make
  *  a misbehaving sidecar cheap to disconnect. */
 const MAX_FRAME_BYTES = 64 * 1024;
+/** Where socket.io listens (its default; the gateways set no `path`). It
+ *  matches this prefix on the raw request target, so we do the same: each
+ *  upgrade then belongs to exactly one of the two listeners. */
+const SOCKET_IO_PREFIX = '/socket.io/';
 
 @Injectable()
 export class SidecarLinkService
@@ -102,28 +106,33 @@ export class SidecarLinkService
         this.logger.debug(`upgrade socket error: ${err.message}`);
       });
 
-      let url: URL;
+      const refuse = (status: string) => {
+        socket.write(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);
+        socket.destroy();
+      };
+
+      const target = req.url ?? '/';
+      if (target.startsWith(SOCKET_IO_PREFIX)) return;
+
+      let url: URL | undefined;
       try {
-        url = new URL(req.url ?? '/', 'http://local');
+        url = new URL(target, 'http://local');
       } catch {
-        return; // malformed URL; let some other handler respond
+        /* malformed: no path of ours */
       }
-      if (url.pathname !== SIDECAR_LINK_PATH) return;
+      if (url?.pathname !== SIDECAR_LINK_PATH) {
+        refuse('404 Not Found');
+        return;
+      }
 
       const token = url.searchParams.get('token') ?? '';
       const sidecarId = url.searchParams.get('id') ?? '';
       if (expectedToken && token !== expectedToken) {
-        socket.write(
-          'HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n',
-        );
-        socket.destroy();
+        refuse('401 Unauthorized');
         return;
       }
       if (!sidecarId) {
-        socket.write(
-          'HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n',
-        );
-        socket.destroy();
+        refuse('400 Bad Request');
         return;
       }
 
@@ -159,7 +168,21 @@ export class SidecarLinkService
       this.logger.warn(`sidecar ${sidecarId} ws error: ${err.message}`);
     });
 
+    // 5s to send a hello, else we drop.
+    const helloTimer = setTimeout(() => {
+      try {
+        ws.close(1008, 'hello timeout');
+      } catch {
+        /* ignore */
+      }
+    }, 5_000);
+    ws.once('close', () => clearTimeout(helloTimer));
+
     ws.once('message', (raw: RawData) => {
+      clearTimeout(helloTimer);
+      // A hello that crosses our close must not replace a live link.
+      if (ws.readyState !== ws.OPEN) return;
+
       let hello: SidecarHello;
       try {
         hello = JSON.parse(raw.toString('utf8'));
@@ -232,18 +255,6 @@ export class SidecarLinkService
       };
       ws.on('close', (code, buf) => cleanup(`close ${code} ${buf?.toString() ?? ''}`));
     });
-
-    // 5s to send a hello, else we drop.
-    const helloTimer = setTimeout(() => {
-      if (!this.conns.has(sidecarId)) {
-        try {
-          ws.close(1008, 'hello timeout');
-        } catch {
-          /* ignore */
-        }
-      }
-    }, 5_000);
-    ws.once('close', () => clearTimeout(helloTimer));
   }
 
   private dispatchFrame(sidecarId: string, frame: SidecarLinkFrame) {
