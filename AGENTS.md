@@ -33,6 +33,7 @@ go run ./cmd/sidecar
 | ----------------------------------- | ----------------------------------------------------- |
 | Typecheck everything                | `pnpm typecheck`                                      |
 | Build everything                    | `pnpm build`                                          |
+| Test both copies of mermaid         | `pnpm --filter @argus/web test`                       |
 | Sidecar tests                       | `cd packages/sidecar && go test ./...`                |
 | Sidecar vulnerability scan          | `cd packages/sidecar && go tool govulncheck ./...`    |
 | Apply a Prisma migration            | `pnpm --filter @argus/server exec prisma migrate dev` |
@@ -42,14 +43,16 @@ go run ./cmd/sidecar
 | Open Prisma Studio                  | `pnpm --filter @argus/server exec prisma studio`      |
 
 **Verify with `pnpm typecheck` and `pnpm build`** — those two, plus
-`go vet ./...`, `go build ./...`, `go test ./...`, `go test -race ./...`
-and `go tool govulncheck ./...` in the sidecar, are exactly what CI runs.
+`pnpm --filter @argus/web test`, and `go vet ./...`, `go build ./...`,
+`go test ./...`, `go test -race ./...` and `go tool govulncheck ./...` in
+the sidecar, are exactly what `ci.yml` runs.
 govulncheck checks the standard library of the Go that runs it, so a
 local run on another patch release than CI's can disagree with CI in
 either direction: rerun it with `GOTOOLCHAIN=go1.27.N` set to the version
 the `Go (sidecar)` log shows before trusting a difference. There is no
-TypeScript test suite; the only automated tests in the repo are the
-sidecar's Go tests. So for anything on the web or server
+TypeScript test suite: the web's one test runs mermaid, not argus's code,
+and the other automated tests are the sidecar's in Go and the native
+clients'. So for anything on the web or server
 side, typecheck plus a manual pass in the UI *is* the verification, and
 saying so beats implying coverage that doesn't exist.
 
@@ -210,7 +213,7 @@ Change this file only for what holds in every area, and keep it under
   is remote shell access to the host ([sidecar](docs/internals/sidecar.md)).
 - **Model catalogs describe, they never block a choice**
   ([adapters](docs/internals/adapters.md)).
-- **multer and mermaid are held back on purpose**
+- **multer and mermaid are held back on purpose, and mermaid is patched**
   ([delivery](docs/internals/delivery.md)).
 - **Swift and Kotlin compile only in CI:** a native change is unverified
   until its workflow has run ([ios](docs/internals/ios.md),

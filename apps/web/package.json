@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test": "node --test test/mermaid.test.mjs",
     "clean": "rm -rf dist"
   },
   "dependencies": {

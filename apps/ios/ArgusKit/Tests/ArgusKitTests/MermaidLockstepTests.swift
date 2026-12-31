@@ -6,9 +6,9 @@ import Testing
 /// app (`apps/ios/Argus/Resources/mermaid.min.js`, drawn by
 /// `MermaidBlock` for ```mermaid answer blocks) is the same release the
 /// web app resolves through pnpm. The web gets mermaid as a dependency;
-/// the iOS app can't, so its copy is a checked-in file that nothing else
-/// ties to the web's version — a `pnpm up mermaid` would silently leave
-/// the two clients drawing the same diagram with different releases.
+/// the iOS app can't, so its copy is a checked-in file, and a mermaid bump
+/// on the web alone would leave the two clients drawing the same diagram
+/// with different releases.
 ///
 /// Same posture as `ContextWindowLockstepTests`: read both sides off the
 /// repo checkout, compare, and say exactly how to fix it.

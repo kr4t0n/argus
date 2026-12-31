@@ -13,10 +13,9 @@ import java.io.File
  * into this app's assets by the source-set entry in app/build.gradle.kts,
  * drawn by `MermaidBlock` for ```mermaid answer blocks) is the same
  * release the web app resolves through pnpm. The web gets mermaid as a
- * dependency; the native apps can't, so their copy is a checked-in file
- * that nothing else ties to the web's version — a `pnpm up mermaid`
- * would silently leave the clients drawing the same diagram with
- * different releases.
+ * dependency; the native apps can't, so their copy is a checked-in file,
+ * and a mermaid bump on the web alone would leave the clients drawing the
+ * same diagram with different releases.
  *
  * Port of apps/ios/ArgusKit/Tests/ArgusKitTests/MermaidLockstepTests.swift
  * (same posture as ContextWindowLockstepTest): read both sides off the

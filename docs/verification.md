@@ -108,7 +108,8 @@ docker build -f deploy/web.Dockerfile -t argus-web .
 
 ## The web app without a backend
 
-There are no web tests, so a change to `apps/web` is checked in a browser.
+The web's one test, `apps/web/test/mermaid.test.mjs`, parses diagrams with
+mermaid alone, so a change to `apps/web` is checked in a browser.
 With Docker, use the real stack (AGENTS.md, "Local development"). Without it,
 this script signs in through the form and opens every route, with the API
 answered from the captured responses in `packages/shared-types/fixtures/`.
@@ -253,7 +254,7 @@ you typed.
 
 ## The server without a database
 
-There are no server tests either. With Docker, run the real stack. Without
+There are no server tests. With Docker, run the real stack. Without
 it, this shows that every module, every route and the Prisma engine load:
 
 ```bash
@@ -475,7 +476,7 @@ means a missed copy goes green.
 | `applyThemeImmediate` in `apps/web/src/lib/theme.ts` | the inline script in `apps/web/index.html` | nothing |
 | `font-sans` in `apps/web/tailwind.config.ts` | `FONT_FAMILY` in `apps/web/src/lib/mermaid.ts` | nothing |
 | `POPOVER_WIDTH` in `apps/web/src/components/CreateProjectPopover.tsx` | its copy in `CreateSessionPopover.tsx` | nothing |
-| mermaid in `pnpm-lock.yaml` | `apps/ios/Argus/Resources/mermaid.min.js`, which Android loads too, with `scripts/sync-ios-mermaid.sh` | `MermaidLockstepTests` (iOS), `MermaidLockstepTest` (Android) |
+| mermaid in `pnpm-lock.yaml`, or its patch in `patches/` | `apps/ios/Argus/Resources/mermaid.min.js`, which Android loads too, with `scripts/sync-ios-mermaid.sh` | `apps/web/test/mermaid.test.mjs`; for the version, `MermaidLockstepTests` (iOS) and `MermaidLockstepTest` (Android) too |
 | `@xterm/xterm` in `pnpm-lock.yaml` | `apps/android/app/src/main/assets/xterm/`, with `scripts/sync-android-xterm.sh` | `XtermLockstepTest` (Android) |
 | `katex` in `apps/web` | stay on the minor that `rehype-katex` resolves | nothing |
 | `schema.prisma` | a migration, the generated client (`prisma generate`), the `toDto` mapper, and the `INSERT` in `SessionService.fork` for a `Command` or `ResultChunk` column a fork should carry | typecheck, for a renamed or removed column the server's code names; nothing for a new column or a missing migration |
