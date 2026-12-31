@@ -83,11 +83,12 @@ change is in [verification](../verification.md).
     of mermaid's own, and `MermaidLockstepTests` (Swift),
     `MermaidLockstepTest` (Kotlin) and `scripts/sync-ios-mermaid.sh` all
     read the FIRST `version:"…"` literal. The web's range is `^11.16.1`
-    with the lockfile on 11.16.1, so a plain `pnpm up mermaid` lands 11.17
-    and the iOS test fails with "the bundle's shape changed". Fix the
-    probes first. Any mermaid bump changes `pnpm-lock.yaml`, and both
-    `ios.yml` and `android.yml` trigger on it, so both native lockstep
-    tests run on the bump's PR.
+    with the lockfile on 11.16.1, so a plain `pnpm up mermaid` goes for
+    11.17. It stops with `ERR_PNPM_UNUSED_PATCH`, because mermaid is also
+    patched (below); with the patch moved along, the iOS test fails with
+    "the bundle's shape changed". Fix the probes first. Any mermaid bump
+    changes `pnpm-lock.yaml`, and both `ios.yml` and `android.yml`
+    trigger on it, so both native lockstep tests run on the bump's PR.
 
   How to bump one package without churn: any `pnpm update` in `apps/web`,
   even of a single direct dependency, re-resolves the whole `@lobehub/ui`
@@ -97,3 +98,23 @@ change is in [verification](../verification.md).
   add a temporary bare override (`"js-cookie": "3.0.8"`), install, delete
   it and install again: the lockfile keeps the version, since it still
   satisfies every range.
+- **mermaid 11.16.1 is patched to refuse YAML aliases** (`&name`, then
+  `*name`) wherever a diagram holds YAML: its frontmatter and its
+  `@{ … }` blocks. mermaid 13 refuses them there itself, so the patch
+  goes when mermaid moves to 13. `patches/mermaid@11.16.1.patch` adds one
+  line to the js-yaml bundled in each of the two files argus ships, the
+  web's `mermaid.core` chunk and the `mermaid.min.js` vendored for the
+  native apps. mermaid's other builds stay as published.
+  - pnpm applies it on install (`pnpm.patchedDependencies` in the root
+    `package.json`), so both Dockerfiles copy `patches/` first.
+  - `apps/web/test/mermaid.test.mjs`, a step in `ci.yml`, fails when
+    either copy has lost the patch, or when the vendored file isn't the
+    installed one. Don't count on pnpm for that: it stops on a patch that
+    no package uses, but `@lobehub/ui` depends on mermaid too, so 11.16.1
+    can stay in the lockfile after `apps/web` has moved on.
+  - To carry it to another version, delete the patch and its line in
+    `package.json`, then bump mermaid. Run `pnpm patch mermaid@<version>`.
+    In the folder it prints, make js-yaml's `readAlias` throw in the
+    `dist/chunks/mermaid.core/` chunk that holds it and in
+    `dist/mermaid.min.js`. Then run `pnpm patch-commit <folder>` and
+    `scripts/sync-ios-mermaid.sh`.

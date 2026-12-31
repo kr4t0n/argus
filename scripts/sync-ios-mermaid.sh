@@ -4,9 +4,11 @@
 # web app resolves, so both clients draw diagrams with the same release.
 #
 # The web app gets mermaid through pnpm; the iOS app can't, so its copy
-# is a checked-in file. Run this after bumping mermaid in apps/web and
-# commit the result — MermaidLockstepTests (ArgusKit) fails iOS CI when
-# the vendored bundle's version stops matching pnpm-lock.yaml.
+# is a checked-in file. Run this after bumping mermaid in apps/web or
+# changing its patch in patches/, and commit the result —
+# apps/web/test/mermaid.test.mjs fails CI when the vendored bundle isn't
+# the installed one, and MermaidLockstepTests (ArgusKit) fails iOS CI when
+# its version stops matching pnpm-lock.yaml.
 #
 #   pnpm install && scripts/sync-ios-mermaid.sh
 set -euo pipefail

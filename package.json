@@ -40,6 +40,9 @@
       "@angular-devkit/core>ajv": "8.18.0",
       "@angular-devkit/core>picomatch": "4.0.7",
       "external-editor>tmp": "0.2.7"
+    },
+    "patchedDependencies": {
+      "mermaid@11.16.1": "patches/mermaid@11.16.1.patch"
     }
   }
 }

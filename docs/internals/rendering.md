@@ -91,7 +91,11 @@ name another client.
   serialized through one promise chain; two diagrams under different
   themes would otherwise race on it. GOTCHA: mermaid measures text to
   size nodes, so `fontFamily` has to match tailwind's `font-sans` or
-  boxes come out visibly mis-fitted to their labels. iOS counterpart:
+  boxes come out visibly mis-fitted to their labels. YAML in a diagram
+  (its frontmatter, or an `@{ … }` block) can't use aliases (`&name`,
+  then `*name`): argus's mermaid is patched to refuse them, so on every
+  client such a diagram is one that doesn't parse
+  ([delivery](delivery.md#dependencies)). iOS counterpart:
   `apps/ios/Argus/Sources/Views/MermaidRender.swift` + a vendored copy
   of the same mermaid release, version-pinned to this dependency by
   `MermaidLockstepTests` (see [ios](ios.md#rendering)).

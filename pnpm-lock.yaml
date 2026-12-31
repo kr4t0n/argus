@@ -15,6 +15,11 @@ overrides:
   '@angular-devkit/core>picomatch': 4.0.7
   external-editor>tmp: 0.2.7
 
+patchedDependencies:
+  mermaid@11.16.1:
+    hash: 2f965b9b147ad937f2d1e18d2de00c268ff30848f39767845841f3aab38cad19
+    path: patches/mermaid@11.16.1.patch
+
 importers:
 
   .:
@@ -211,7 +216,7 @@ importers:
         version: 0.469.0(react@18.3.1)
       mermaid:
         specifier: ^11.16.1
-        version: 11.16.1
+        version: 11.16.1(patch_hash=2f965b9b147ad937f2d1e18d2de00c268ff30848f39767845841f3aab38cad19)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -6625,7 +6630,7 @@ snapshots:
       leva: 0.10.1(@types/react-dom@18.3.7(@types/react@18.3.28))(@types/react@18.3.28)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       lucide-react: 1.8.0(react@18.3.1)
       marked: 17.0.6
-      mermaid: 11.16.1
+      mermaid: 11.16.1(patch_hash=2f965b9b147ad937f2d1e18d2de00c268ff30848f39767845841f3aab38cad19)
       motion: 12.38.0(@emotion/is-prop-valid@1.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       numeral: 2.0.6
       polished: 4.3.1
@@ -10191,7 +10196,7 @@ snapshots:
 
   merge2@1.4.1: {}
 
-  mermaid@11.16.1:
+  mermaid@11.16.1(patch_hash=2f965b9b147ad937f2d1e18d2de00c268ff30848f39767845841f3aab38cad19):
     dependencies:
       '@braintree/sanitize-url': 7.1.2
       '@iconify/utils': 3.1.0
